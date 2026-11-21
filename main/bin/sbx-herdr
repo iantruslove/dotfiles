@@ -27,8 +27,8 @@ for arg in "${@:2}" ; do
     prev=$arg
 done
 if [[ -z "$agent" && -n "$name" ]] && command -v jq > /dev/null 2>&1 ; then
-    agent=$(sbx ls --format json 2>/dev/null |
-                jq -r --arg n "$name" '.[] | select(.name == $n) | .agent')
+    agent=$(sbx ls --json 2>/dev/null |
+                jq -r --arg n "$name" '(.sandboxes? // .)[] | select(.name == $n) | .agent' 2>/dev/null)
 fi
 
 # Show the sandbox name in herdr's sidebar ($sbx token), or just "sbx" when

@@ -10,6 +10,7 @@ brew 'fzf'         # zsh key bindings, tmux session picker
 brew 'git'
 brew 'git-lfs'
 brew 'herdr'       # terminal workspace manager (herdr package)
+brew 'jq'          # sbx wrapper's agent lookup (see bin/sbx-herdr)
 brew 'mosh'        # nuc alias
 brew 'stow'
 brew 'tmux'
