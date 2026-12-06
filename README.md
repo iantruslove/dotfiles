@@ -99,6 +99,10 @@ and the `prefix+t/u/a` bindings. To use them, clone the repo to
 `~/projects/herdr-plugins`, run `./install.sh --no-keys` there, and
 `acli jira auth login`.
 
+The config sets `start.sbx` to `sbx-herdr` (`main/bin`), so agents that Start
+and Resume launch in a sandbox show up in herdr's agent list, the same as
+agents launched with the `sbx` alias.
+
 For the Bitbucket pipeline/PR column, `bitbucket.env` reads the Bitbucket API
 token from the login keychain item sbx uses, and the email to log in with from
 acli. To create the item:

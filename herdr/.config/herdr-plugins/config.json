@@ -1,5 +1,8 @@
 {
   "projects": {
     "roots": ["~/projects"]
+  },
+  "start": {
+    "sbx": "sbx-herdr"
   }
 }

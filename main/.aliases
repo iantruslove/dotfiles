@@ -138,5 +138,8 @@ nuctunnel() {
     trap - INT
 }
 
+# sbx, tagged so herdr lists the agent in the sandbox
+alias sbx=sbx-herdr
+
 # bws
 bwsx() { BWS_ACCESS_TOKEN="$(secret-tool lookup service bws account agentic-runner)" bws "$@"; }

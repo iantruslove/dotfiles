@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# sbx (Docker Sandboxes), tagged for herdr. Run as `sbx` by the alias in
+# ~/.aliases, and as start.sbx by herdr-plugins (~/.config/herdr-plugins),
+# whose Start/Resume runs `sh -c 'sbx run ...'` and so never sees the function.
+#
+# herdr only sees the host-side `sbx` process, not the agent inside the VM, so
+# sandboxed agents never show up in its agent list. Tell it which agent's
+# screen to read via HERDR_AGENT on the `sbx run` process. The agent is the
+# first matching positional, or, re-attaching with --name, the sandbox's own.
+
+if [[ "$1" != run || -z "$HERDR_ENV" || -n "$HERDR_AGENT" ]] ; then
+    exec sbx "$@"
+fi
+
+agent= name= prev=
+for arg in "${@:2}" ; do
+    [[ "$arg" == -- ]] && break
+    if [[ "$prev" == --name ]] ; then
+        name=$arg
+    else
+        case "$arg" in
+            --name=*) name=${arg#--name=} ;;
+            claude|codex|copilot|cursor|devin|droid|kiro|opencode)
+                agent=${agent:-$arg} ;;
+        esac
+    fi
+    prev=$arg
+done
+if [[ -z "$agent" && -n "$name" ]] && command -v jq > /dev/null 2>&1 ; then
+    agent=$(sbx ls --format json 2>/dev/null |
+                jq -r --arg n "$name" '.[] | select(.name == $n) | .agent')
+fi
+
+# Show the sandbox name in herdr's sidebar ($sbx token), or just "sbx" when
+# sbx picks the name itself.
+herdr pane report-metadata "$HERDR_PANE_ID" --source sbx \
+      --token sbx="${name:-sbx}" > /dev/null 2>&1
+
+[[ -n "$agent" ]] && export HERDR_AGENT=$agent
+sbx "$@"
+ret=$?
+
+herdr pane report-metadata "$HERDR_PANE_ID" --source sbx \
+      --clear-token sbx > /dev/null 2>&1
+exit $ret
