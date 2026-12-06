@@ -125,3 +125,23 @@ rows = [["state_icon", "machine", "workspace", "tab"], ["agent", "$sbx"]]
 # (top-left | top-right | bottom-left | bottom-center | bottom-right).
 [ui.toast.clipboard]
 enabled = false
+
+# herdr-plugins widgets (https://bitbucket.org/planitgeodev/herdr-plugins);
+# run its install.sh with --no-keys, since these are already here.
+[[keys.command]]
+key = "prefix+t"
+type = "plugin_action"
+command = "herdr-plugins.jira-tasks"
+description = "Jira tasks"
+
+[[keys.command]]
+key = "prefix+u"
+type = "plugin_action"
+command = "herdr-plugins.url-picker"
+description = "URL picker"
+
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "herdr-plugins.sbx-approvals"
+description = "sbx approvals"

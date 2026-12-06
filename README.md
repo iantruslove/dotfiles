@@ -90,6 +90,23 @@ Per-machine settings go in `~/.spacemacs.d/local.el`, loaded at the end of
 GUI Emacs gets its environment from `~/.spacemacs.d/.spacemacs.env` (also
 per-machine; regenerate it from a shell with `SPC f e E`).
 
+### herdr-plugins
+
+The `herdr` package carries the config for the work
+[herdr-plugins](https://bitbucket.org/planitgeodev/herdr-plugins) widgets
+(Jira tasks, URL picker, sbx approvals): `~/.config/herdr-plugins/config.json`
+and the `prefix+t/u/a` bindings. To use them, clone the repo to
+`~/projects/herdr-plugins`, run `./install.sh --no-keys` there, and
+`acli jira auth login`.
+
+For the Bitbucket pipeline/PR column, `bitbucket.env` reads the Bitbucket API
+token from the login keychain item sbx uses, and the email to log in with from
+acli. To create the item:
+
+```sh
+security add-generic-password -U -s sbx-bitbucket-api-token -a <username> -w
+```
+
 ### Git identities
 
 `.gitconfig` sets `user.useConfigOnly`, so each repo has to choose an identity.

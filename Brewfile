@@ -1,6 +1,8 @@
 # Used by bin/update (`brew bundle --file=$DOTFILES/Brewfile`).
 # Regenerate from a machine with `brew bundle dump --force --file=Brewfile`.
 
+tap 'atlassian/homebrew-acli'
+
 # Core tools the dotfiles rely on
 brew 'coreutils'   # gdate etc. (see .aliases)
 brew 'fzf'         # zsh key bindings, tmux session picker
@@ -14,6 +16,7 @@ brew 'zoxide'
 brew 'zsh'
 
 # CLI
+brew 'acli'        # Jira CLI (herdr-plugins jira-tasks)
 brew 'ansible'
 brew 'cowsay'
 brew 'curl'
