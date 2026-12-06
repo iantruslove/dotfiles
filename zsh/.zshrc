@@ -167,6 +167,9 @@ ZSH_HIGHLIGHT_STYLES[comment]='fg=8'
 # Directory jumping (`z`), if zoxide is installed
 (( $+commands[zoxide] )) && eval "$(zoxide init zsh)"
 
+# Per-directory environment from .envrc (`direnv allow` to trust one)
+(( $+commands[direnv] )) && eval "$(direnv hook zsh)"
+
 ################################################################################
 # History
 HISTFILE=~/.zsh_history

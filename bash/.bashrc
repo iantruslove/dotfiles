@@ -58,6 +58,10 @@ __prompt() {
 }
 PROMPT_COMMAND=__prompt
 
+# Per-directory environment from .envrc (`direnv allow` to trust one).
+# After PROMPT_COMMAND is set, since the hook appends to it.
+command -v direnv > /dev/null 2>&1 && eval "$(direnv hook bash)"
+
 # SSH agent (see .functions)
 ensure-ssh-agent
 

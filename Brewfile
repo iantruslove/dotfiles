@@ -5,6 +5,7 @@ tap 'atlassian/homebrew-acli'
 
 # Core tools the dotfiles rely on
 brew 'coreutils'   # gdate etc. (see .aliases)
+brew 'direnv'      # per-directory env from .envrc (zsh/bash hooks)
 brew 'fzf'         # zsh key bindings, tmux session picker
 brew 'git'
 brew 'git-lfs'
