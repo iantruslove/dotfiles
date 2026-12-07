@@ -46,12 +46,13 @@ This function should only modify configuration layer settings."
              )
      sql
      csv
-     yaml
+     (yaml :variables yaml-enable-lsp t)
      (typescript :variables
                  typescript-fmt-tool 'prettier
                  typescript-linter 'eslint
                  )
      javascript
+     (json :variables json-backend 'lsp)
      auto-completion
      emacs-lisp
      git
