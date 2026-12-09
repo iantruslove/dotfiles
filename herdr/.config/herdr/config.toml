@@ -126,7 +126,7 @@ rows = [["state_icon", "machine", "workspace", "tab"], ["agent", "$sbx"]]
 [ui.toast.clipboard]
 enabled = false
 
-# herdr-plugins widgets (https://bitbucket.org/planitgeodev/herdr-plugins);
+# herdr-plugins widgets;
 # run its install.sh with --no-keys, since these are already here.
 [[keys.command]]
 key = "prefix+t"
