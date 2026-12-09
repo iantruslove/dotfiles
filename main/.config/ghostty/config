@@ -39,3 +39,8 @@ keybind = ctrl+backspace=text:\x1b\x7f
 # Select-to-copy: selecting text copies it to the system clipboard.
 # (macOS default is none; "clipboard" is the only clipboard macOS has.)
 copy-on-select = clipboard
+
+# ssh: copy Ghostty's terminfo to new hosts, falling back to TERM=xterm-256color
+# where that fails. Without it, hosts that lack xterm-ghostty can't draw colours
+# (e.g. zsh-autosuggestions' dim suggestions render as normal text).
+shell-integration-features = ssh-terminfo,ssh-env
