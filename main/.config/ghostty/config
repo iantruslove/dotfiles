@@ -44,3 +44,12 @@ copy-on-select = clipboard
 # where that fails. Without it, hosts that lack xterm-ghostty can't draw colours
 # (e.g. zsh-autosuggestions' dim suggestions render as normal text).
 shell-integration-features = ssh-terminfo,ssh-env
+
+# Cursor: the theme's cursor-color (#43444d) is near-invisible on its
+# #0f1014 background. Use the theme's peach accent instead, with dark text
+# under the cursor for when a program (e.g. vim) switches it to a block.
+cursor-color = #ffbb88
+cursor-text = #0f1014
+# Default to a bar cursor. Shell integration only sets the bar in shells
+# Ghostty launches itself; inside tmux, herdr or ssh it fell back to a block.
+cursor-style = bar
