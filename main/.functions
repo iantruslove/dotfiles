@@ -8,36 +8,58 @@
 function agent-sockets
 {
     find -L /tmp "${XDG_RUNTIME_DIR:-/run/user/$UID}" -maxdepth 3 -uid $UID -type s \
-        \( -path "*ssh*/agent.*" -o -path "*/gcr/ssh" -o -path "*launch*/Listeners" \) 2>/dev/null
+        \( -path "*ssh*/agent.*" -o -path "*/gcr/ssh" -o -path "*launch*/Listeners" \
+           -o -path "*/openssh_agent" -o -path "*/ssh-agent.socket" \) 2>/dev/null
 }
 
+# True if an agent answers on socket $1. A socket file can outlive its agent
+# (e.g. gcr/ssh after gcr-ssh-agent is stopped), so -S alone isn't enough.
+# ssh-add -l exits 0 (keys) or 1 (no keys) when it reaches an agent, 2 if not.
+function agent-alive
+{
+    [[ -n "$1" && -S "$1" ]] || return 1
+    SSH_AUTH_SOCK="$1" ssh-add -l > /dev/null 2>&1
+    [[ $? -ne 2 ]]
+}
+
+# Newest socket that has a live agent behind it.
 function find-agent
 {
-    local socks; socks=$(agent-sockets)
-    if [[ -z "$socks" ]]; then
-        echo "no agent found" >&2
-        return 1
+    local socks sock; socks=$(agent-sockets)
+    if [[ -n "$socks" ]]; then
+        while IFS= read -r sock; do
+            agent-alive "$sock" && { echo "$sock"; return 0; }
+        done <<< "$(printf "%s\n" "$socks" | tr '\n' '\0' | xargs -0 /bin/ls -t1)"
     fi
-    printf "%s\n" "$socks" | tr '\n' '\0' | xargs -0 /bin/ls -t1 | head -1
+    echo "no agent found" >&2
+    return 1
 }
 
 function fix-agent
 {
     local sock; sock="$(find-agent)" || return 1
     export SSH_AUTH_SOCK="$sock"
-    ssh-add -l > /dev/null
 }
 
-# Make sure SSH_AUTH_SOCK points at a usable agent. On macOS (launchd) and
-# systemd desktops (gnome-keyring's gcr-ssh-agent) the session already exports
-# one, so only fall back if nothing usable is set. Prefer reusing an existing
-# agent over spawning a new one per shell.
+# Make sure SSH_AUTH_SOCK points at a live agent. On macOS (launchd) and
+# systemd desktops the session usually exports one already, so only fall back
+# if it's unset or dead. Prefer reusing an existing agent over spawning a new
+# one per shell. Linux candidates, in order: OpenSSH's systemd user agent
+# (openssh_agent on Debian/Ubuntu, ssh-agent.socket elsewhere), then GNOME's
+# gcr-ssh-agent.
 function ensure-ssh-agent
 {
-    [[ -n "$SSH_AUTH_SOCK" && -S "$SSH_AUTH_SOCK" ]] && return 0
-    if [[ -S "${XDG_RUNTIME_DIR}/gcr/ssh" ]]; then
-        export SSH_AUTH_SOCK="${XDG_RUNTIME_DIR}/gcr/ssh"
-    elif command -v keychain > /dev/null 2>&1; then
+    agent-alive "$SSH_AUTH_SOCK" && return 0
+    local s
+    for s in "${XDG_RUNTIME_DIR}/openssh_agent" \
+             "${XDG_RUNTIME_DIR}/ssh-agent.socket" \
+             "${XDG_RUNTIME_DIR}/gcr/ssh"; do
+        if [[ -n "$XDG_RUNTIME_DIR" ]] && agent-alive "$s"; then
+            export SSH_AUTH_SOCK="$s"
+            return 0
+        fi
+    done
+    if command -v keychain > /dev/null 2>&1; then
         eval "$(keychain --eval --agents ssh 2>/dev/null)"
     elif ! fix-agent 2>/dev/null; then
         eval "$(ssh-agent)" > /dev/null
