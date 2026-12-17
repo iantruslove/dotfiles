@@ -104,8 +104,8 @@ function source_env
 function host-bg
 {
     case "$1" in
-        nuc|nuc.*)   echo '#3a0a0a' ;;
-        mini|mini.*) echo '#0a2e14' ;;
+        nuc|nuc.*)   echo '#1d0505' ;;
+        mini|mini.*) echo '#05170a' ;;
     esac
 }
 
