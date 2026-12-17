@@ -92,6 +92,42 @@ function source_env
 }
 
 ################################################################################
+# Window colour per remote host, so Ghostty windows are easy to tell apart:
+# local = black (Ghostty config), nuc = dark red, mini = dark green.
+#
+# On macOS, Ghostty's transparent titlebar follows the window background,
+# including changes made with OSC 11. So the local shell sets the background
+# just before mosh starts and resets it (OSC 111) when mosh exits. The escape
+# goes straight to Ghostty, so it doesn't matter what mosh or the remote
+# herdr pass through. Skipped inside herdr/tmux, where it would recolour the
+# whole window for one pane, and in other terminals.
+function host-bg
+{
+    case "$1" in
+        nuc|nuc.*)   echo '#3a0a0a' ;;
+        mini|mini.*) echo '#0a2e14' ;;
+    esac
+}
+
+function mosh
+{
+    local arg bg=
+    for arg in "$@"; do
+        bg=$(host-bg "${arg##*@}")
+        [[ -n "$bg" ]] && break
+    done
+    if [[ -z "$bg" || "$TERM_PROGRAM" != ghostty || -n "$HERDR_ENV$TMUX" ]]; then
+        command mosh "$@"
+        return
+    fi
+    printf '\033]11;%s\033\\' "$bg"
+    command mosh "$@"
+    local rc=$?
+    printf '\033]111\033\\'
+    return $rc
+}
+
+################################################################################
 # Docker
 
 function docker_run_shell

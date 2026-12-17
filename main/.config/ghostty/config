@@ -13,6 +13,14 @@ font-size = 12
 #   Selenized Dark, Modus Vivendi, Monokai Soda, Tomorrow Night Blue
 theme = Sequoia Moonlight Dark
 
+# Local windows are black. Windows running mosh to nuc / mini turn dark red /
+# dark green: the mosh wrapper in ~/.functions sets the background with OSC
+# 11. The titlebar follows the background only in the transparent style (the
+# macOS default, set here so it isn't changed by accident) and only with a
+# single theme, not a separate light/dark pair.
+background = #000000
+macos-titlebar-style = transparent
+
 # wezterm: enable_tab_bar = false
 # Ghostty uses native macOS tabs, which only appear once a second tab is
 # opened, so there is nothing to disable here.
